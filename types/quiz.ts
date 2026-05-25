@@ -1,5 +1,7 @@
 export type Category = 'python' | 'claude-code';
 
+export const QUIZ_TOTAL = 10;
+
 export interface Question {
   id: string;
   category: Category;

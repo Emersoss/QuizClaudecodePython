@@ -1,10 +1,12 @@
 'use client';
 
+import { memo } from 'react';
+
 interface StartScreenProps {
   onStart: () => void;
 }
 
-export default function StartScreen({ onStart }: StartScreenProps) {
+const StartScreen = memo(function StartScreen({ onStart }: StartScreenProps) {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen px-4 text-center bg-slate-900">
       <div className="max-w-lg w-full">
@@ -17,7 +19,7 @@ export default function StartScreen({ onStart }: StartScreenProps) {
           Quiz: Python &amp; Claude Code
         </h1>
 
-        <p className="text-slate-400 text-base sm:text-lg mb-8">
+        <p id="start-description" className="text-slate-400 text-base sm:text-lg mb-8">
           Teste seus conhecimentos com 10 perguntas de Verdadeiro ou Falso sobre{' '}
           <span className="text-blue-400 font-medium">Python</span> e{' '}
           <span className="text-amber-400 font-medium">Claude Code</span>.
@@ -40,11 +42,15 @@ export default function StartScreen({ onStart }: StartScreenProps) {
 
         <button
           onClick={onStart}
-          className="w-full bg-blue-500 hover:bg-blue-600 active:bg-blue-700 text-white font-bold text-lg py-4 rounded-xl transition-colors min-h-[56px]"
+          autoFocus
+          aria-describedby="start-description"
+          className="w-full bg-blue-500 hover:bg-blue-600 active:bg-blue-700 text-white font-bold text-lg py-4 rounded-xl transition-colors min-h-[56px] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
         >
           Iniciar Quiz
         </button>
       </div>
     </div>
   );
-}
+});
+
+export default StartScreen;

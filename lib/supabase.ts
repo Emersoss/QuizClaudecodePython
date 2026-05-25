@@ -14,13 +14,17 @@ function getClient(): SupabaseClient | null {
 export async function saveSession(score: number, pythonScore: number, claudeCodeScore: number) {
   try {
     const supabase = getClient();
-    if (!supabase) return;
-    await supabase.from('quiz_sessions').insert({
+    if (!supabase) {
+      console.warn('[Supabase] client not initialized — check NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY');
+      return;
+    }
+    const { error } = await supabase.from('quiz_sessions').insert({
       score,
       python_score: pythonScore,
       claudecode_score: claudeCodeScore,
     });
-  } catch {
-    // silently fail — quiz works without DB
+    if (error) console.error('[Supabase] insert error:', error);
+  } catch (err) {
+    console.error('[Supabase] unexpected error:', err);
   }
 }
