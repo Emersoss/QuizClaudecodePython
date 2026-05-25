@@ -1,6 +1,6 @@
 'use client';
 
-import { useReducer, useEffect, useRef } from 'react';
+import { useReducer, useEffect, useRef, useCallback } from 'react';
 import { QuizState, QuizAction } from '@/types/quiz';
 import { selectQuestions } from '@/data/questions';
 import { saveSession } from '@/lib/supabase';
@@ -103,12 +103,23 @@ export default function Home() {
     }
   }, [state.phase, state.score, state.pythonScore, state.claudeCodeScore]);
 
+  const handleStart = useCallback(
+    () => dispatch({ type: 'START', questions: selectQuestions() }),
+    [],
+  );
+  const handleAnswer = useCallback(
+    (answer: boolean) => dispatch({ type: 'ANSWER', answer }),
+    [],
+  );
+  const handleExpire = useCallback(() => dispatch({ type: 'EXPIRE' }), []);
+  const handleNext = useCallback(() => dispatch({ type: 'NEXT' }), []);
+  const handleRestart = useCallback(() => {
+    sessionSaved.current = false;
+    dispatch({ type: 'RESTART', questions: selectQuestions() });
+  }, []);
+
   if (state.phase === 'start') {
-    return (
-      <StartScreen
-        onStart={() => dispatch({ type: 'START', questions: selectQuestions() })}
-      />
-    );
+    return <StartScreen onStart={handleStart} />;
   }
 
   if (state.phase === 'result') {
@@ -117,10 +128,7 @@ export default function Home() {
         score={state.score}
         pythonScore={state.pythonScore}
         claudeCodeScore={state.claudeCodeScore}
-        onRestart={() => {
-          sessionSaved.current = false;
-          dispatch({ type: 'RESTART', questions: selectQuestions() });
-        }}
+        onRestart={handleRestart}
       />
     );
   }
@@ -136,9 +144,9 @@ export default function Home() {
       phase={state.phase as 'question' | 'feedback'}
       selectedAnswer={state.selectedAnswer}
       timeExpired={state.timeExpired}
-      onAnswer={(answer) => dispatch({ type: 'ANSWER', answer })}
-      onExpire={() => dispatch({ type: 'EXPIRE' })}
-      onNext={() => dispatch({ type: 'NEXT' })}
+      onAnswer={handleAnswer}
+      onExpire={handleExpire}
+      onNext={handleNext}
     />
   );
 }

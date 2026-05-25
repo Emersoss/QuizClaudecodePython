@@ -1,5 +1,8 @@
 'use client';
 
+import { memo, useEffect, useState } from 'react';
+import { QUIZ_TOTAL } from '@/types/quiz';
+
 interface ResultScreenProps {
   score: number;
   pythonScore: number;
@@ -13,21 +16,31 @@ function getMessage(score: number): string {
   return 'Excelente! Você é um(a) expert iniciante! 🚀';
 }
 
-export default function ResultScreen({
+const ResultScreen = memo(function ResultScreen({
   score,
   pythonScore,
   claudeCodeScore,
   onRestart,
 }: ResultScreenProps) {
-  const percent = (score / 10) * 100;
+  const [displayScore, setDisplayScore] = useState(0);
+
+  useEffect(() => {
+    if (score === 0) return;
+    const id = setInterval(() => {
+      setDisplayScore((prev) => Math.min(prev + 1, score));
+    }, 150);
+    return () => clearInterval(id);
+  }, [score]);
+
+  const percent = (displayScore / QUIZ_TOTAL) * 100;
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen px-4 bg-slate-900">
-      <div className="max-w-lg w-full text-center">
+      <div className="max-w-lg w-full text-center animate-fade-slide-in">
         <h2 className="text-2xl font-bold text-white mb-2">Quiz concluído!</h2>
 
         <div className="text-6xl font-bold text-white my-6">
-          {score}
+          {displayScore}
           <span className="text-slate-400 text-3xl">/10</span>
         </div>
 
@@ -59,11 +72,13 @@ export default function ResultScreen({
 
         <button
           onClick={onRestart}
-          className="w-full bg-blue-500 hover:bg-blue-600 active:bg-blue-700 text-white font-bold text-lg py-4 rounded-xl transition-colors min-h-[56px]"
+          className="w-full bg-blue-500 hover:bg-blue-600 active:bg-blue-700 text-white font-bold text-lg py-4 rounded-xl transition-colors min-h-[56px] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
         >
           Jogar Novamente
         </button>
       </div>
     </div>
   );
-}
+});
+
+export default ResultScreen;

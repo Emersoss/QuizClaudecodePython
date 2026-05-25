@@ -15,6 +15,11 @@ export default function ProgressBar({ current, total }: ProgressBarProps) {
       </div>
       <div className="w-full h-2 bg-slate-700 rounded-full overflow-hidden">
         <div
+          role="progressbar"
+          aria-label="Progresso do quiz"
+          aria-valuenow={percent}
+          aria-valuemin={0}
+          aria-valuemax={100}
           className="h-full bg-blue-500 rounded-full transition-all duration-500"
           style={{ width: `${percent}%` }}
         />

@@ -1,6 +1,6 @@
 'use client';
 
-import { Question } from '@/types/quiz';
+import { Category, Question } from '@/types/quiz';
 import ProgressBar from './ProgressBar';
 import Timer from './Timer';
 import AnswerButtons from './AnswerButtons';
@@ -18,7 +18,7 @@ interface QuizCardProps {
   onNext: () => void;
 }
 
-const categoryLabel: Record<string, string> = {
+const categoryLabel: Record<Category, string> = {
   python: '🐍 Python',
   'claude-code': '🤖 Claude Code',
 };
@@ -53,7 +53,7 @@ export default function QuizCard({
           </span>
         </div>
 
-        <div className="bg-slate-800 rounded-2xl p-6">
+        <div className="bg-slate-800 rounded-2xl p-6 animate-fade-slide-in">
           <p className="text-white text-lg sm:text-xl font-medium leading-relaxed">
             {question.statement}
           </p>

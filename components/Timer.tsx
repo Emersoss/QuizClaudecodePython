@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCountdown } from '@/hooks/useCountdown';
 
 interface TimerProps {
   duration: number;
@@ -8,42 +8,39 @@ interface TimerProps {
 }
 
 export default function Timer({ duration, onExpire }: TimerProps) {
-  const [seconds, setSeconds] = useState(duration);
-  const onExpireRef = useRef(onExpire);
-  onExpireRef.current = onExpire;
-
-  useEffect(() => {
-    setSeconds(duration);
-    const interval = setInterval(() => {
-      setSeconds((prev) => {
-        if (prev <= 1) {
-          clearInterval(interval);
-          onExpireRef.current();
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [duration]);
-
-  const percent = (seconds / duration) * 100;
-  const isUrgent = seconds <= 10;
+  const { seconds, percent, isUrgent } = useCountdown(duration, onExpire);
 
   return (
     <div className="w-full">
       <div className="flex justify-between text-xs mb-1">
-        <span className={isUrgent ? 'text-red-400 font-bold' : 'text-slate-400'}>
-          {isUrgent ? '⏰' : '⏱'} {seconds}s
+        <span
+          role="timer"
+          aria-live={isUrgent ? 'assertive' : 'off'}
+          className={isUrgent ? 'text-red-400 font-bold' : 'text-slate-400'}
+        >
+          {isUrgent ? '⏰' : '⏱'}{' '}
+          <span aria-label={`${seconds} segundos restantes`}>{seconds}s</span>
         </span>
       </div>
-      <div className="w-full h-1.5 bg-slate-700 rounded-full overflow-hidden">
-        <div
-          className={`h-full rounded-full transition-all duration-1000 ${
-            isUrgent ? 'bg-red-500' : 'bg-amber-400'
-          }`}
-          style={{ width: `${percent}%` }}
-        />
+      <div className="relative w-full h-1.5">
+        <div className="w-full h-1.5 bg-slate-700 rounded-full overflow-hidden">
+          <div
+            role="progressbar"
+            aria-valuenow={seconds}
+            aria-valuemin={0}
+            aria-valuemax={duration}
+            className={`h-full rounded-full transition-all duration-1000 ${
+              isUrgent ? 'bg-red-500' : 'bg-amber-400'
+            }`}
+            style={{ width: `${percent}%` }}
+          />
+        </div>
+        {isUrgent && (
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 rounded-full border-2 border-red-500 animate-pulse-ring"
+          />
+        )}
       </div>
     </div>
   );
