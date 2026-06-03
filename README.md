@@ -2,7 +2,7 @@
 
 Quiz interativo de Verdadeiro/Falso sobre conceitos de Python e Claude Code, voltado para iniciantes. 10 perguntas por sessão, timer por pergunta, feedback explicativo e placar final.
 
-**[▶ Demo ao vivo](https://quizclaudecodepython.vercel.app)** <!-- substitua pela URL real do seu deploy -->
+**[▶ Demo ao vivo](https://quiz-claudecode-python.vercel.app)**
 
 ---
 
